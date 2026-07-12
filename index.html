@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>БУТИ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#F8F3EA;
+  --surface:#FFFFFF;
+  --surface2:#EFE7D8;
+  --line:#E2D9C6;
+  --ink:#241F18;
+  --ink-dim:#8A7F6C;
+  --onaccent:#FFFFFF;
+  --gold:#E2932E;
+  --gold-dim:rgba(226,147,46,.14);
+  --coral:#E15A44;
+  --coral-dim:rgba(225,90,68,.14);
+  --teal:#1E9E8F;
+  --teal-dim:rgba(30,158,143,.14);
+  --violet:#7657D1;
+  --violet-dim:rgba(118,87,209,.14);
+}
+*{box-sizing:border-box;}
+html{background:#F8F3EA;}
+body{
+  margin:0;color:var(--ink);font-family:'Inter',sans-serif;padding-bottom:80px;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(ellipse 700px 420px at 15% -8%, rgba(226,147,46,.28), transparent 62%),
+    radial-gradient(ellipse 560px 380px at 95% 4%, rgba(225,90,68,.16), transparent 58%),
+    radial-gradient(ellipse 640px 460px at 80% 85%, rgba(30,158,143,.10), transparent 60%),
+    linear-gradient(180deg,#FDF8EF 0%, #F8F3EA 45%, #F3EBDA 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+.bg-scene{position:fixed;left:0;right:0;bottom:0;height:38vh;z-index:-1;pointer-events:none;opacity:.55;}
+.serif{font-family:'Fraunces',serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit;}
+input{font-family:inherit;}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px;position:relative;z-index:1;}
+::-webkit-scrollbar{height:6px;width:6px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+
+/* header */
+.header{padding:36px 0 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:600;}
+.title{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.01em;}
+.motto{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);margin-top:8px;}
+.rank{font-size:13px;color:var(--ink-dim);margin-top:10px;}
+.rank b{color:var(--ink);font-weight:600;}
+.streakbox{text-align:center;flex-shrink:0;}
+.streak-circle{width:64px;height:64px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--ink-dim);transition:all .3s;margin:0 auto;box-shadow:0 2px 8px rgba(36,31,24,.08);}
+.streak-circle.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 20px rgba(226,147,46,.3);}
+.streak-num{font-size:22px;line-height:1;font-family:'Fraunces',serif;font-weight:600;margin-top:8px;}
+.streak-label{font-size:10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+
+.savebar{font-size:11px;color:transparent;padding:4px 0 4px;min-height:16px;transition:color .2s;}
+.savebar.saved{color:var(--teal);}
+.savebar.error{color:var(--coral);}
+
+/* hero heatmap */
+.heatsection{padding:18px 0 10px;}
+.heatlabel{font-size:11px;color:var(--ink-dim);margin-bottom:8px;display:flex;justify-content:space-between;}
+.heatgrid{display:flex;gap:3px;overflow-x:auto;padding:2px 0 6px;}
+.heatcol{display:flex;flex-direction:column;gap:3px;}
+.heatcell{width:12px;height:12px;border-radius:3px;background:var(--surface2);}
+
+/* week nav */
+.weeknav{display:flex;align-items:center;gap:10px;padding:14px 0 18px;}
+.navbtn{background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink-dim);width:34px;height:34px;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.navbtn:active{background:var(--surface2);}
+.weeklabel{font-family:'Fraunces',serif;font-size:17px;color:var(--ink);flex:1;text-align:center;}
+.todaybtn{font-size:11px;color:var(--teal);text-decoration:underline;white-space:nowrap;}
+
+.daysheader{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;padding:0 2px;max-width:380px;}
+.daycell{text-align:center;font-size:11px;color:var(--ink-dim);font-family:'JetBrains Mono',monospace;}
+.daycell .num{font-size:14px;color:var(--ink);font-weight:600;display:block;margin-top:2px;}
+.daycell.today{color:var(--gold);}
+.daycell.today .num{color:var(--gold);}
+
+/* habit blocks */
+.block{margin-bottom:22px;}
+.blockhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.blockdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.blocktitle{font-family:'Fraunces',serif;font-size:17px;}
+.blocksub{font-size:11px;color:var(--ink-dim);margin-left:auto;}
+
+.habitrow{margin-bottom:14px;}
+.habitname{font-size:14px;color:var(--ink);margin-bottom:7px;font-weight:500;}
+.habitname .time{color:var(--ink-dim);font-weight:400;font-size:12px;margin-left:6px;}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:380px;}
+.tile{max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;transition:transform .12s ease, background .15s, border-color .15s;}
+.tile.cat-gold{border-color:rgba(226,147,46,.32);}
+.tile.cat-coral{border-color:rgba(225,90,68,.32);}
+.tile.cat-teal{border-color:rgba(30,158,143,.32);}
+@keyframes tilepop{0%{transform:scale(1);}45%{transform:scale(1.28);}100%{transform:scale(1);}}
+.tile.pop{animation:tilepop .38s cubic-bezier(.34,1.56,.64,1);}
+.tile:active{transform:scale(.9);}
+.tile.na{opacity:.3;cursor:default;}
+.tile.na:active{transform:none;}
+.tile svg{width:16px;height:16px;opacity:0;transition:opacity .15s;}
+.tile.done svg{opacity:1;}
+.tile.done{border-color:transparent;}
+.tile.cat-gold.done{background:var(--gold);}
+.tile.cat-coral.done{background:var(--coral);}
+.tile.cat-teal.done{background:var(--teal);}
+
+/* weekly completion bars */
+.weekbar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 20px;max-width:380px;}
+.weekbarcol{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.weekbartrack{width:8px;height:46px;background:var(--surface2);border-radius:5px;position:relative;overflow:hidden;display:flex;align-items:flex-end;}
+.weekbarfill{width:100%;background:linear-gradient(180deg,var(--gold),var(--coral));border-radius:5px;transition:height .3s;}
+.weekbarpct{font-size:9px;color:var(--ink-dim);font-family:'JetBrains Mono',monospace;}
+
+/* sections generic */
+.section{padding:22px 0;border-top:1px solid var(--line);}
+.sectitle{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+.sectitle .t{font-family:'Fraunces',serif;font-size:19px;}
+.sectitle .s{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.05em;}
+
+/* reading */
+.bookcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;box-shadow:0 2px 10px rgba(36,31,24,.06);}
+.bookcover{width:44px;height:64px;border-radius:6px;background:var(--violet);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--onaccent);}
+.booktitle{font-family:'Fraunces',serif;font-size:17px;}
+.bookauthor{font-size:12px;color:var(--ink-dim);margin-top:2px;}
+.progresstrack{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:12px;}
+.progressfill{height:100%;background:var(--violet);transition:width .3s;}
+.bookctrl{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+.smallbtn{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;width:28px;height:28px;font-size:14px;}
+.finishbtn{background:var(--violet);color:var(--onaccent);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;}
+.emptybox{padding:18px;text-align:center;color:var(--ink-dim);font-size:13px;border:1.5px dashed var(--line);border-radius:14px;}
+
+.queueitem{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(36,31,24,.05);}
+.queueitem .info{flex:1;min-width:0;}
+.queueitem .ti{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.queueitem .au{font-size:12px;color:var(--ink-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.startbtn{border:1px solid var(--violet);color:var(--violet);border-radius:8px;padding:7px 10px;font-size:12px;flex-shrink:0;}
+.rmbtn{color:var(--ink-dim);padding:6px;flex-shrink:0;}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.queuetoggle{width:100%;text-align:left;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink-dim);margin-bottom:10px;}
+.queuetoggle:hover{color:var(--ink);}
+.addrow input{flex:2 1 160px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font-size:13px;}
+.addrow input.author{flex:1 1 130px;}
+.addbtn{background:var(--gold);color:var(--onaccent);border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;}
+
+.shelf{display:flex;gap:5px;align-items:flex-end;overflow-x:auto;padding-bottom:8px;}
+.spine{writing-mode:vertical-rl;color:var(--onaccent);font-size:11px;font-weight:700;padding:10px 6px;border-radius:5px 5px 0 0;height:120px;min-width:28px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;flex-shrink:0;}
+
+/* toast */
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-140%);background:var(--gold);color:var(--onaccent);padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:50;transition:transform .35s cubic-bezier(.34,1.56,.64,1);max-width:90vw;text-align:center;}
+.toast.milestone{background:var(--ink);color:var(--bg);font-size:14px;padding:16px 26px;border-radius:18px;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;}
+.confetti span{position:absolute;top:-24px;font-size:18px;animation:confettifall 1.7s ease-in forwards;}
+@keyframes confettifall{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(105vh) rotate(400deg);opacity:0;}}
+.freezeline{font-size:11px;color:var(--ink-dim);margin-top:2px;}
+
+.goalblock{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0 4px;box-shadow:0 2px 10px rgba(36,31,24,.05);}
+.goaltext{font-size:13px;color:var(--ink-dim);line-height:1.5;margin-bottom:14px;}
+.goaltext b{color:var(--ink);}
+.mrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.mrow:last-child{margin-bottom:0;}
+.mlabel{font-size:12px;color:var(--ink-dim);width:52px;flex-shrink:0;}
+.mtrack{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.mfill{height:100%;border-radius:4px;transition:width .4s ease;}
+.mfill-gold{background:var(--gold);}
+.mfill-teal{background:var(--teal);}
+.mpct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);width:38px;text-align:right;flex-shrink:0;}
+
+/* footer utils */
+.footer{padding:24px 0 40px;border-top:1px solid var(--line);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.footer .note{font-size:11px;color:var(--ink-dim);flex:1;min-width:200px;}
+.util-btn{font-size:11px;border:1px solid var(--line);color:var(--ink-dim);padding:7px 12px;border-radius:8px;}
+
+@media(max-width:420px){
+  .title{font-size:36px;}
+  .tile{border-radius:50%;}
+}
+</style>
+</head>
+<body>
+<div class="bg-scene">
+<svg width="100%" height="100%" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="sunGlow" cx="50%" cy="100%" r="75%">
+      <stop offset="0%" stop-color="#E2932E" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E2932E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7657D1" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#7657D1" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E9E8F" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#1E9E8F" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E15A44" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#E15A44" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <circle cx="500" cy="380" r="260" fill="url(#sunGlow)"/>
+  <circle cx="500" cy="330" r="46" fill="#E2932E" opacity="0.28"/>
+  <path d="M0,260 Q150,190 320,240 T680,220 T1000,250 V400 H0 Z" fill="url(#hillFar)"/>
+  <path d="M0,300 Q220,230 460,280 T1000,270 V400 H0 Z" fill="url(#hillMid)"/>
+  <path d="M0,340 Q260,290 520,330 T1000,320 V400 H0 Z" fill="url(#hillNear)"/>
+</svg>
+</div>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="eyebrow">претендуєш — відповідай</div>
+      <div class="title serif">БУТИ</div>
+      <div class="motto">не звички. становлення.</div>
+      <div class="rank" id="rankLine"></div>
+    </div>
+    <div class="streakbox">
+      <div class="streak-circle" id="streakCircle">◉</div>
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">днів поспіль</div>
+      <div class="freezeline" id="freezeLine"></div>
+    </div>
+  </div>
+  <div class="savebar" id="saveBar"></div>
+  <div class="confetti" id="confettiBox"></div>
+
+  <div class="goalblock">
+    <div class="goaltext">Один тиждень поспіль ≈ <b>33%</b> шляху до 21 дня (коли звичка відчувається) і ≈ <b>11%</b> шляху до 66 днів (коли вона стає автоматичною).</div>
+    <div class="mrow"><span class="mlabel">21 день</span><div class="mtrack"><div class="mfill mfill-gold" id="mfill21"></div></div><span class="mpct" id="mpct21"></span></div>
+    <div class="mrow"><span class="mlabel">66 днів</span><div class="mtrack"><div class="mfill mfill-teal" id="mfill66"></div></div><span class="mpct" id="mpct66"></span></div>
+  </div>
+
+  <div class="heatsection">
+    <div class="heatlabel"><span>останні 12 тижнів</span><span id="heatPct"></span></div>
+    <div class="heatgrid" id="heatmapBox"></div>
+  </div>
+
+  <div class="weeknav">
+    <button class="navbtn" onclick="shiftWeek(-1)">‹</button>
+    <div class="weeklabel serif" id="weekLabel"></div>
+    <button class="navbtn" onclick="shiftWeek(1)">›</button>
+    <button class="todaybtn" id="toTodayBtn" onclick="goToday()" style="display:none">сьогодні</button>
+  </div>
+
+  <div class="daysheader" id="daysHeader"></div>
+
+  <div class="block">
+    <div class="blockhead"><div class="blockdot" style="background:var(--gold)"></div><div class="blocktitle serif">Щоденні докази</div><div class="blocksub">без них немає становлення</div></div>
+    <div id="anchorsBox"></div>
+  </div>
+
+  <div class="block">
+    <div class="blockhead"><div class="blockdot" style="background:var(--coral)"></div><div class="blocktitle serif">Тіло</div><div class="blocksub">за розкладом</div></div>
+    <div id="sportBox"></div>
+  </div>
+
+  <div class="block">
+    <div class="blockhead"><div class="blockdot" style="background:var(--teal)"></div><div class="blocktitle serif">Понад план</div><div class="blocksub">без самокарання</div></div>
+    <div id="bonusBox"></div>
+  </div>
+
+  <div class="block">
+    <div class="blockhead"><div class="blocktitle serif" style="font-size:14px;color:var(--ink-dim)">% дня за тиждень</div></div>
+    <div class="weekbar" id="weekBar"></div>
+  </div>
+
+  <div class="section">
+    <div class="sectitle"><span class="t serif">Бібліотека</span><span class="s">що читаю зараз</span></div>
+    <div id="currentBookBox"></div>
+  </div>
+
+  <div class="section">
+    <div class="sectitle"><span class="t serif">Наступне читати</span><span class="s">черга</span></div>
+    <button class="queuetoggle" id="queueToggleBtn" onclick="toggleQueue()"></button>
+    <div id="queueContent" style="display:none">
+      <div id="queueBox"></div>
+      <div class="addrow">
+        <input id="newTitle" placeholder="Назва книги" />
+        <input id="newAuthor" class="author" placeholder="Автор (не обов'язково)" />
+        <button class="addbtn" onclick="addBook()">+ додати</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sectitle"><span class="t serif">Прочитано</span><span class="s" id="readCount"></span></div>
+    <div id="shelfBox"></div>
+  </div>
+
+  <div class="footer">
+    <div class="note">Дані зберігаються локально в цьому браузері на цьому пристрої. Тисни "Експорт" раз на тиждень для бекапу.</div>
+    <button class="util-btn" onclick="exportData()">Експорт</button>
+    <label class="util-btn" style="cursor:pointer;">Імпорт<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+  </div>
+</div>
+
+<div class="toast" id="toast">Сьогодні ти був тим, ким претендуєш бути.</div>
+
+<script>
+/* ---------- config ---------- */
+const STORAGE_KEY = 'buty-tracker-v2';
+
+const ANCHORS = [
+  { id:'meditation', label:'Медитація', time:'5–10 хв' },
+  { id:'task', label:'1 головна задача', time:'' },
+  { id:'reading', label:'Читання', time:'20–30 хв' },
+  { id:'stop', label:'Стоп роботи', time:'о 20:00' },
+];
+// getDay(): 0=Нд,1=Пн,2=Вт,3=Ср,4=Чт,5=Пт,6=Сб
+const SPORT_SCHEDULE = { 1:'Зал', 2:'Зал', 3:'Зал', 5:'Стретч', 6:'Стретч' };
+const BONUSES = [
+  { id:'journal', label:'Журнал: вдячність/намір/стан', freq:'daily' },
+  { id:'journalReread', label:'Перечитати журнал', time:'раз/тиж', freq:'weekly' },
+  { id:'lunch', label:'Обід без телефону', freq:'daily' },
+  { id:'presence', label:'Без телефону 20–30 хв', freq:'daily' },
+  { id:'filter', label:"Чиє це бажання? (запитав себе)", freq:'daily' },
+];
+
+const SPINE_COLORS = ['#F2A93B','#4FD1C5','#FF6B5B','#9B87F5','#7A8F6B','#4E7A9C'];
+const RANKS = [
+  {min:0, name:'Глядач власного життя'},
+  {min:7, name:'Той, хто діє'},
+  {min:21, name:'Автор власних днів'},
+  {min:50, name:'БУТИ'},
+];
+const MILESTONES = [7,21,30,66,100,365];
+const MILESTONE_TEXT = {
+  7:'7 днів. Звичка починає формуватись.',
+  21:'21 день. Це вже частина тебе.',
+  30:'30 днів. Місяць становлення позаду.',
+  66:'66 днів. За дослідженнями — це вже автоматизм. Ти БУТИ.',
+  100:'100 днів поспіль.',
+  365:'Рік. Це вже не звичка. Це ти.',
+};
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13l4 4L19 7" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function uid(){ try{ return crypto.randomUUID(); }catch(e){ return 'id-'+Math.random().toString(36).slice(2,10); } }
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function toISO(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayISO(){ return toISO(new Date()); }
+function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(d, n){ const nd = new Date(d); nd.setDate(nd.getDate()+n); return nd; }
+const DOW = ['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MONTHS = ['січ','лют','бер','кв','тра','чер','лип','сер','вер','жов','лис','гру'];
+
+function defaultState(){
+  return {
+    startDate: todayISO(),
+    days: {},
+    lastMilestone: 0,
+    books: {
+      queue: [
+        {title:'Управляти силою', author:'Генрі Кіссінджер'},
+        {title:'Пиши, скорочуй', author:'Максим Ільяхов, Людмила Саричева'},
+        {title:'48 законів влади', author:'Роберт Ґріні'},
+        {title:'Сто років самотності', author:'Габріель Гарсія Маркес'},
+        {title:'Остання Імперія', author:'Сергій Блохій'},
+        {title:'Зустрічі з видатними людьми', author:'Георгій Гурджієв'},
+        {title:'Кради як митець', author:'Остін Клеон'},
+        {title:'Антихрупкість', author:'Насім Талеб'},
+        {title:'Total Recall', author:'Арнольд Шварценеггер'},
+        {title:'Психологія грошей', author:'Морган Гаузел'},
+        {title:'Iron John: A Book About Men', author:'Robert Bly'},
+        {title:'No More Mr. Nice Guy', author:'Robert Glover'},
+        {title:'Attached', author:'Amir Levine, Rachel Heller'},
+        {title:'Сила теперішнього моменту', author:'Екхарт Толле'},
+      ].map(b=>({...b, id:uid()})),
+      current: { id:uid(), title:'Homo Deus', author:'Юваль Ной Харарі', progress:0 },
+      read: [ { id:uid(), title:'Волхв', author:'Джон Фаулз', finishedDate: todayISO() } ],
+    }
+  };
+}
+
+let state = load();
+if(typeof state.lastMilestone !== 'number') state.lastMilestone = 0;
+let weekAnchor = new Date();
+let saveTimer = null;
+let lastToggled = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const s = defaultState();
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }catch(e){}
+  return s;
+}
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    flashSave('saved');
+  }catch(e){
+    flashSave('error');
+  }
+}
+function flashSave(kind){
+  const bar = document.getElementById('saveBar');
+  bar.className = 'savebar ' + kind;
+  bar.textContent = kind==='saved' ? '✓ збережено' : '⚠ не вдалось зберегти локально';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{ bar.textContent=''; bar.className='savebar'; }, 1500);
+}
+
+function getEntry(dateStr, id){ return !!(state.days[dateStr] && state.days[dateStr][id]); }
+function setEntry(dateStr, id, val){
+  if(!state.days[dateStr]) state.days[dateStr] = {};
+  state.days[dateStr][id] = val;
+  save();
+}
+function toggle(dateStr, id){
+  const turningOn = !getEntry(dateStr, id);
+  setEntry(dateStr, id, turningOn);
+  if(turningOn){
+    lastToggled = dateStr + '|' + id;
+    if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  }
+  checkCelebrate(dateStr);
+  render();
+}
+
+function applicableAnchorIds(date){
+  const ids = ANCHORS.map(a=>a.id);
+  if(SPORT_SCHEDULE[date.getDay()]) ids.push('sport');
+  return ids;
+}
+function dayScore(dateStr, date){
+  const ids = applicableAnchorIds(date);
+  const dow = date.getDay();
+  const bonusIds = BONUSES.filter(b => b.freq==='daily' || (b.freq==='weekly' && dow===0)).map(b=>b.id);
+  const all = ids.concat(bonusIds);
+  const done = all.filter(id => getEntry(dateStr, id)).length;
+  return { done, total: all.length, pct: all.length? Math.round(done/all.length*100):0 };
+}
+function calcStreak(){
+  let streak = 0, cursor = new Date(), first = true, freezesLeft = 2, guard = 0;
+  while(guard++ < 900){
+    const ds = toISO(cursor);
+    const ids = applicableAnchorIds(cursor);
+    const allDone = ids.every(id => getEntry(ds, id));
+    if(allDone){ streak++; cursor = addDays(cursor,-1); first=false; continue; }
+    if(first){ cursor = addDays(cursor,-1); first=false; continue; }
+    if(freezesLeft>0){ freezesLeft--; cursor = addDays(cursor,-1); continue; }
+    break;
+  }
+  return { streak, freezesLeft };
+}
+function lifetimeAnchorCount(){
+  let total = 0;
+  for(const ds in state.days){
+    const date = parseISO(ds);
+    applicableAnchorIds(date).forEach(id => { if(state.days[ds][id]) total++; });
+  }
+  return total;
+}
+function currentRank(){
+  const n = lifetimeAnchorCount();
+  let r = RANKS[0];
+  for(const rk of RANKS) if(n>=rk.min) r = rk;
+  return r;
+}
+function checkCelebrate(dateStr){
+  const date = parseISO(dateStr);
+  const allDone = applicableAnchorIds(date).every(id => getEntry(dateStr, id));
+  if(allDone){
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+}
+
+/* ---------- week helpers ---------- */
+function getWeekDates(anchor){
+  const dow = anchor.getDay();
+  const diffToMon = (dow===0? -6 : 1-dow);
+  const monday = addDays(anchor, diffToMon);
+  const arr = [];
+  for(let i=0;i<7;i++) arr.push(addDays(monday,i));
+  return arr;
+}
+function shiftWeek(n){ weekAnchor = addDays(weekAnchor, n*7); render(); }
+function goToday(){ weekAnchor = new Date(); render(); }
+
+/* ---------- render ---------- */
+function render(){
+  const days = getWeekDates(weekAnchor);
+  const todayStr = todayISO();
+  const isCurrentWeek = days.some(d=>toISO(d)===todayStr);
+  document.getElementById('toTodayBtn').style.display = isCurrentWeek ? 'none' : 'inline';
+
+  const first = days[0], last = days[6];
+  document.getElementById('weekLabel').textContent =
+    `${first.getDate()} ${MONTHS[first.getMonth()]} – ${last.getDate()} ${MONTHS[last.getMonth()]}`;
+
+  const streakInfo = calcStreak();
+  document.getElementById('streakNum').textContent = streakInfo.streak;
+  document.getElementById('streakCircle').className = 'streak-circle' + (streakInfo.streak>0 ? ' active':'');
+  document.getElementById('freezeLine').textContent = '🛡 ' + streakInfo.freezesLeft;
+  const p21 = Math.min(100, Math.round(streakInfo.streak/21*100));
+  const p66 = Math.min(100, Math.round(streakInfo.streak/66*100));
+  document.getElementById('mfill21').style.width = p21 + '%';
+  document.getElementById('mpct21').textContent = p21 + '%';
+  document.getElementById('mfill66').style.width = p66 + '%';
+  document.getElementById('mpct66').textContent = p66 + '%';
+  const rank = currentRank();
+  document.getElementById('rankLine').innerHTML = `<b>${rank.name}</b> · ${lifetimeAnchorCount()} доказів принесено`;
+
+  renderHeatmap();
+  renderDaysHeader(days, todayStr);
+  renderAnchors(days);
+  renderSport(days);
+  renderBonuses(days);
+  renderWeekBar(days);
+  renderBooks();
+
+  if(lastToggled){
+    const el = document.querySelector(`.tile[data-key="${lastToggled}"]`);
+    if(el){
+      el.classList.add('pop');
+      setTimeout(()=>el.classList.remove('pop'), 400);
+    }
+    lastToggled = null;
+  }
+
+  if(MILESTONES.includes(streakInfo.streak) && streakInfo.streak > state.lastMilestone){
+    state.lastMilestone = streakInfo.streak;
+    save();
+    celebrateMilestone(streakInfo.streak);
+  }
+}
+
+function fireConfetti(){
+  const box = document.getElementById('confettiBox');
+  const emojis = ['✨','⚓','🔥','🌅','◉','⛰️'];
+  for(let i=0;i<18;i++){
+    const s = document.createElement('span');
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.animationDelay = (Math.random()*0.4) + 's';
+    s.style.fontSize = (14 + Math.random()*14) + 'px';
+    box.appendChild(s);
+    setTimeout(()=>s.remove(), 2200);
+  }
+}
+function celebrateMilestone(n){
+  const t = document.getElementById('toast');
+  t.textContent = MILESTONE_TEXT[n] || `${n} днів поспіль.`;
+  t.classList.add('show','milestone');
+  fireConfetti();
+  if(navigator.vibrate) try{ navigator.vibrate([15,60,15,60,30]); }catch(e){}
+  setTimeout(()=>{ t.classList.remove('show','milestone'); }, 3400);
+}
+
+function renderHeatmap(){
+  const weeksToShow = 12;
+  const todayW = getWeekDates(new Date())[0];
+  let html = '';
+  let sum=0,count=0;
+  for(let w=weeksToShow-1; w>=0; w--){
+    const monday = addDays(todayW, -7*w);
+    html += '<div class="heatcol">';
+    for(let d=0; d<7; d++){
+      const date = addDays(monday, d);
+      const ds = toISO(date);
+      const future = ds > todayISO();
+      let alpha = 0.06, bg = 'var(--surface2)';
+      if(!future){
+        const s = dayScore(ds, date);
+        if(s.total){
+          count++; sum+=s.pct;
+          alpha = s.pct===0 ? 0.08 : 0.15 + (s.pct/100)*0.85;
+          bg = `rgba(226,147,46,${alpha})`;
+        }
+      }
+      html += `<div class="heatcell" style="background:${bg}" title="${ds}"></div>`;
+    }
+    html += '</div>';
+  }
+  document.getElementById('heatmapBox').innerHTML = html;
+  document.getElementById('heatPct').textContent = count ? `в середньому ${Math.round(sum/count)}%` : '';
+}
+
+function renderDaysHeader(days, todayStr){
+  let html = '';
+  days.forEach(d=>{
+    const ds = toISO(d);
+    html += `<div class="daycell ${ds===todayStr?'today':''}">${DOW[d.getDay()]}<span class="num">${d.getDate()}</span></div>`;
+  });
+  document.getElementById('daysHeader').innerHTML = html;
+}
+
+function tileHTML(dateStr, id, applicable, cat){
+  const done = applicable && getEntry(dateStr, id);
+  const cls = ['tile', 'cat-'+cat, applicable? '' : 'na', done? 'done':''].join(' ');
+  const onclick = applicable ? `onclick="toggle('${dateStr}','${id}')"` : '';
+  const key = dateStr + '|' + id;
+  return `<div class="${cls}" data-key="${key}" ${onclick}>${CHECK_SVG}</div>`;
+}
+
+function renderAnchors(days){
+  let html = '';
+  ANCHORS.forEach(a=>{
+    html += `<div class="habitrow"><div class="habitname">${a.label}${a.time?`<span class="time">${a.time}</span>`:''}</div><div class="tiles">`;
+    days.forEach(d=>{ html += tileHTML(toISO(d), a.id, true, 'gold'); });
+    html += '</div></div>';
+  });
+  document.getElementById('anchorsBox').innerHTML = html;
+}
+function renderSport(days){
+  let html = `<div class="habitrow"><div class="habitname">Тренування / стретч</div><div class="tiles">`;
+  days.forEach(d=>{
+    const applicable = !!SPORT_SCHEDULE[d.getDay()];
+    html += tileHTML(toISO(d), 'sport', applicable, 'coral');
+  });
+  html += '</div></div>';
+  document.getElementById('sportBox').innerHTML = html;
+}
+function renderBonuses(days){
+  let html = '';
+  BONUSES.forEach(b=>{
+    html += `<div class="habitrow"><div class="habitname">${b.label}${b.time?`<span class="time">${b.time}</span>`:''}</div><div class="tiles">`;
+    days.forEach(d=>{
+      const applicable = b.freq==='daily' || (b.freq==='weekly' && d.getDay()===0);
+      html += tileHTML(toISO(d), b.id, applicable, 'teal');
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('bonusBox').innerHTML = html;
+}
+function renderWeekBar(days){
+  let html = '';
+  days.forEach(d=>{
+    const ds = toISO(d);
+    const s = dayScore(ds, d);
+    html += `<div class="weekbarcol"><div class="weekbartrack"><div class="weekbarfill" style="height:${s.pct}%"></div></div><div class="weekbarpct">${s.pct}%</div></div>`;
+  });
+  document.getElementById('weekBar').innerHTML = html;
+}
+
+let queueOpen = false;
+function toggleQueue(){
+  queueOpen = !queueOpen;
+  document.getElementById('queueContent').style.display = queueOpen ? 'block' : 'none';
+  updateQueueToggleLabel();
+}
+function updateQueueToggleLabel(){
+  const n = state.books.queue.length;
+  const btn = document.getElementById('queueToggleBtn');
+  if(queueOpen){
+    btn.textContent = 'сховати чергу';
+  } else {
+    btn.textContent = n===0 ? 'черга порожня — додати книгу' : `показати чергу (${n})`;
+  }
+}
+
+/* ---------- books ---------- */
+function renderBooks(){
+  updateQueueToggleLabel();
+  const cur = state.books.current;
+  const box = document.getElementById('currentBookBox');
+  if(cur){
+    box.innerHTML = `
+      <div class="bookcard">
+        <div class="bookcover">${escapeHtml(cur.title.charAt(0))}</div>
+        <div style="flex:1;min-width:0">
+          <div class="booktitle">${escapeHtml(cur.title)}</div>
+          ${cur.author?`<div class="bookauthor">${escapeHtml(cur.author)}</div>`:''}
+          <div class="progresstrack"><div class="progressfill" style="width:${cur.progress}%"></div></div>
+          <div class="bookctrl">
+            <div class="mono" style="font-size:12px;color:var(--ink-dim)">${cur.progress}%</div>
+            <div style="display:flex;gap:6px;">
+              <button class="smallbtn" onclick="bumpProgress(-10)">−</button>
+              <button class="smallbtn" onclick="bumpProgress(10)">+</button>
+              <button class="finishbtn" onclick="finishBook()">Прочитано</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    box.innerHTML = `<div class="emptybox">Немає активної книги — обери зі списку нижче ↓</div>`;
+  }
+
+  const q = state.books.queue;
+  document.getElementById('queueBox').innerHTML = q.length===0
+    ? `<div style="color:var(--ink-dim);font-size:13px;">Черга порожня.</div>`
+    : q.map(b=>`
+      <div class="queueitem">
+        <div class="info">
+          <div class="ti">${escapeHtml(b.title)}</div>
+          ${b.author?`<div class="au">${escapeHtml(b.author)}</div>`:''}
+        </div>
+        <button class="startbtn" onclick="startBook('${b.id}')">почати</button>
+        <button class="rmbtn" onclick="removeFromQueue('${b.id}')">✕</button>
+      </div>`).join('');
+
+  const read = state.books.read;
+  document.getElementById('readCount').textContent = `${read.length} книг${read.length===1?'а':''}`;
+  document.getElementById('shelfBox').innerHTML = read.length===0
+    ? `<div style="color:var(--ink-dim);font-size:13px;">Перша книга скоро тут з'явиться.</div>`
+    : `<div class="shelf">` + read.map((b,i)=>
+        `<div class="spine" style="background:${SPINE_COLORS[i%SPINE_COLORS.length]}" title="${escapeHtml(b.title)}${b.author?' — '+escapeHtml(b.author):''} · ${b.finishedDate}">${escapeHtml(b.title)}</div>`
+      ).join('') + `</div>`;
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function addBook(){
+  const t = document.getElementById('newTitle').value.trim();
+  const a = document.getElementById('newAuthor').value.trim();
+  if(!t) return;
+  state.books.queue.push({id:uid(), title:t, author:a});
+  document.getElementById('newTitle').value='';
+  document.getElementById('newAuthor').value='';
+  save(); render();
+}
+function removeFromQueue(id){
+  state.books.queue = state.books.queue.filter(b=>b.id!==id);
+  save(); render();
+}
+function startBook(id){
+  const b = state.books.queue.find(x=>x.id===id);
+  if(!b) return;
+  state.books.queue = state.books.queue.filter(x=>x.id!==id);
+  state.books.current = {...b, progress:0};
+  save(); render();
+}
+function bumpProgress(delta){
+  if(!state.books.current) return;
+  state.books.current.progress = Math.min(100, Math.max(0, state.books.current.progress+delta));
+  save(); render();
+}
+function finishBook(){
+  if(!state.books.current) return;
+  const f = {...state.books.current, finishedDate: todayISO()};
+  delete f.progress;
+  state.books.read.unshift(f);
+  state.books.current = null;
+  save(); render();
+}
+
+/* ---------- backup ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `buty-backup-${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importData(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      state = JSON.parse(reader.result);
+      save(); render();
+      alert('Дані імпортовано.');
+    }catch(err){ alert('Не вдалось прочитати файл.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+render();
+</script>
+</body>
+</html>
